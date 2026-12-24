@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#100e0d" />
+    <title>The False Light</title>
+    <meta name="description" content="A shipwreck, three relics and the last king of Highfell. The False Light is a single-player action RPG for the browser." />
+    <link rel="icon" type="image/svg+xml" href="./assets/ward-4505dad4066c40c90376.svg" />
+    <style>
+      body {
+        margin: 0;
+        background: #100e0d;
+        color: #faebce;
+      }
+      [hidden] {
+        display: none !important;
+      }
+    </style>
+    <script type="module" crossorigin src="./assets/index-BZ0hG8pV.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/three-C0rnnvTI.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-CX_oKlYm.css">
+  <link rel="license" href="./LICENSES.txt" />
+    <link rel="preload" href="./assets/world/terrain/island-32462e68cde2ff796a41.bin" as="fetch" crossorigin />
+    <link rel="preload" href="./assets/world/trees/groves-d494e8b490af1a616521.bin" as="fetch" crossorigin />
+    <link rel="preload" href="./assets/world/terrain/sediment-cbd8cbbb32d976f79ffe.bin" as="fetch" crossorigin />
+    <link rel="preload" href="./assets/world/terrain/slates-02b5d0ae83cf0305e1ec.bin" as="fetch" crossorigin />
+    </head>
+  <body class="loading">
+    <svg class="library" width="0" height="0" aria-hidden="true">
+      <symbol id="mapglyph" viewBox="0 0 24 24">
+        <path d="M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2zM9 3v15M15 6v15" />
+      </symbol>
+      <symbol id="camera" viewBox="0 0 24 24">
+        <path d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z" />
+        <circle cx="12" cy="13" r="4" />
+      </symbol>
+      <symbol id="soundglyph" viewBox="0 0 24 24">
+        <path d="M3 9h4l5-5v16l-5-5H3z" />
+        <path class="sound-on" d="M15.2 8a6 6 0 0 1 0 8M18 5a9.5 9.5 0 0 1 0 14" />
+        <path class="sound-off" d="M16 9l6 6m0-6-6 6" />
+      </symbol>
+      <symbol id="tune" viewBox="0 0 24 24">
+        <path d="M3 7h4m5 0h9M3 17h9m5 0h4" />
+        <circle cx="9.5" cy="7" r="2.5" />
+        <circle cx="14.5" cy="17" r="2.5" />
+      </symbol>
+      <symbol id="exit" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" /></symbol>
+      <symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6" /></symbol>
+      <symbol id="ward" viewBox="0 0 32 32">
+        <path
+          d="M3 27V12L8 8V14H12V5L16 2L20 5V14H24V8L29 12V27 M6 23L16 18L26 23M2 28Q8 24 16 28T30 28 M15 9H17V13H15Z"
+        />
+      </symbol>
+      <symbol id="book" viewBox="0 0 32 32">
+        <path
+          d="M16 8Q10 4 2 5V25Q10 24 16 28Q22 24 30 25V5Q22 4 16 8V28M6 10L12 11M6 14L12 15M6 18L10 19M21 7V16L23 14L25 15V6"
+        />
+      </symbol>
+      <symbol id="wheel" viewBox="0 0 32 32">
+        <path d="M16 5A11 11 0 1 0 16.1 5ZM16 2V30M2 16H30M6 6L26 26M26 6L6 26M16 12A4 4 0 1 0 16.1 12Z" />
+      </symbol>
+      <symbol id="viewArrow" viewBox="0 0 40 12">
+        <path d="M1 6h36M30 1l8 5-8 5" stroke-width="1.15" />
+        <path d="M24 6l3-2 3 2-3 2z" fill="currentColor" stroke="none" />
+      </symbol>
+    </svg>
+    <main id="stage" aria-label="Island landscape"></main>
+    <div id="grade"></div>
+    <div id="intro" hidden>
+      <section id="title" aria-labelledby="wordmark">
+        <h1 id="wordmark">The False Light</h1>
+        <nav class="actions" aria-label="Main menu">
+          <button id="continue" hidden>Continue</button>
+          <button id="enter">Begin journey</button>
+          <button id="watchPrologue" aria-haspopup="dialog">Prologue</button>
+          <button data-map aria-haspopup="dialog">Island map</button>
+          <button data-options aria-haspopup="dialog">Settings</button>
+        </nav>
+      </section>
+      <nav class="views" aria-label="Starting location">
+        <button id="prev" aria-label="Previous view">
+          <svg><use href="#viewArrow" /></svg>
+        </button>
+        <div aria-live="polite" aria-atomic="true">
+          <span id="name"></span>
+          <span id="number"></span>
+        </div>
+        <button id="nextView" aria-label="Next view">
+          <svg><use href="#viewArrow" /></svg>
+        </button>
+      </nav>
+    </div>
+    <div id="hud" hidden>
+      <div id="place">
+        <div><span id="where"></span><small id="room" hidden></small></div>
+      </div>
+      <div id="heading">
+        <canvas id="compass" width="720" height="98"></canvas>
+        <div id="bearing" hidden>
+          <svg viewBox="0 0 24 24"><path d="M5 20 12 3 19 20 12 16z" fill="currentColor" /></svg><span></span>
+        </div>
+      </div>
+      <div id="tips">
+        <span><kbd>WASD</kbd> Move</span><span><kbd>Esc</kbd> Menu</span>
+      </div>
+      <div id="discovery" role="status" hidden><strong></strong></div>
+      <div id="lifeNote" role="status"></div>
+      <div id="shoreCue" role="status" hidden></div>
+      <div id="status"></div>
+      <div id="speech" role="status" hidden>
+        <small></small><span></span>
+        <div class="replies">
+          <button id="answer" hidden><kbd>E</kbd><b></b></button
+          ><button id="belongings" hidden><kbd>I</kbd> Belongings</button>
+        </div>
+      </div>
+      <button id="encounter" hidden><kbd>E</kbd><span></span></button>
+    </div>
+    <nav hidden id="tools" aria-label="Quick actions">
+      <button
+        id="screenshot"
+        title="Save screenshot as PNG (G)"
+        aria-label="Save screenshot"
+        aria-keyshortcuts="G"
+      >
+        <svg><use href="#camera" /></svg><span>Screenshot</span><kbd>G</kbd>
+      </button>
+      <button id="chronicleButton" title="Chronicle (L)" aria-label="Chronicle" aria-keyshortcuts="L">
+        <svg viewBox="0 0 24 24"><path d="M3 6l5 5 4-8 4 8 5-5-2 12H5zM5 15h14M6 21h12"/></svg>
+      </button>
+      <button id="journalButton" title="Fieldbook (J)" aria-label="Fieldbook" aria-keyshortcuts="J">
+        <svg viewBox="0 0 24 24">
+          <path
+            d="M12 6C9 4 6 4 2 4v15c4 0 7 0 10 2 3-2 6-2 10-2V4c-4 0-7 0-10 2v15M5 9l4 1M5 13l4 1M15 10l4-1M15 14l4-1"
+          />
+        </svg>
+      </button>
+      <button data-map id="mapButton" aria-label="Island map" title="Map (M)">
+        <svg><use href="#mapglyph" /></svg>
+      </button>
+      <button id="wait" aria-label="Wait until dusk" title="Wait until dusk (T)">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 6.3V12l4 2.6" />
+        </svg>
+      </button>
+      <button id="photo" title="Photo mode (F)" aria-label="Photo mode">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10" />
+          <path
+            d="M9.7 8h11.45M14.3 8l5.73 9.92M16.62 12l-5.73 9.92M14.3 16H2.85M9.7 16 3.97 6.08M7.38 12l5.73-9.92"
+          />
+        </svg>
+      </button>
+      <button id="audio" aria-label="Mute game sound" title="Sound">
+        <svg><use href="#soundglyph" /></svg>
+      </button>
+      <button id="full" aria-label="Toggle fullscreen" title="Fullscreen">
+        <svg><use href="#expand" /></svg>
+      </button>
+      <button data-options aria-label="Settings and controls" title="Settings and controls (O)">
+        <svg><use href="#tune" /></svg>
+      </button>
+    </nav>
+    <div id="screenshotResult" role="status"></div>
+    <aside id="darkroom" hidden>
+      <div id="guides" hidden></div>
+      <div id="cameraTools">
+        <div>
+          <h2>
+            <svg aria-hidden="true"><use href="#camera" /></svg>Photo mode
+          </h2>
+          <span id="photoTip">Drag to frame · Scroll to zoom</span>
+        </div>
+        <label
+          >Field of view <output id="angle"></output
+          ><input id="fov" type="range" min="4" max="90" step="0.5" value="62"
+        /></label>
+        <label
+          >Exposure <output id="ev"></output
+          ><input id="light" type="range" min="-1.5" max="1.5" step=".1" value="0"
+        /></label>
+        <button id="portraitMode" aria-pressed="false" hidden>Frame traveller</button>
+        <button id="grid" aria-pressed="false" title="Rule of thirds" aria-label="Show grid">
+          <svg viewBox="0 0 24 24"><path d="M8 2v20M16 2v20M2 8h20M2 16h20" /></svg>
+        </button>
+        <button id="shutter">Save PNG</button>
+        <button id="hidePhoto" aria-pressed="false" aria-keyshortcuts="H">Hide controls</button>
+        <button id="closePhoto" aria-label="Leave photo mode" title="Leave photo mode (F)">
+          <svg><use href="#exit" /></svg>
+        </button>
+      </div>
+    </aside>
+    <aside id="stats" hidden></aside>
+    <dialog class="folio" id="ledger" aria-labelledby="fieldTitle">
+      <header>
+        <div>
+          <small id="bookDay"></small>
+          <h2 id="fieldTitle">
+            <svg aria-hidden="true"><use href="#book" /></svg>Fieldbook
+          </h2>
+        </div>
+        <button data-close aria-label="Close fieldbook" autofocus>
+          <svg><use href="#exit" /></svg>
+        </button>
+      </header>
+      <nav id="bookTabs" aria-label="Fieldbook sections"></nav>
+      <section id="pages" tabindex="0"></section>
+      <div id="inkNote" role="status"></div>
+    </dialog>
+    <dialog id="prologue" aria-label="The False Light prologue">
+      <section id="filmStage">
+        <video playsinline disablepictureinpicture preload="none" aria-label="The False Light — the weaver’s tale"></video>
+        <p id="filmStatus" role="status" hidden></p>
+        <p id="filmCaption" aria-live="off"></p>
+        <footer>
+          <div id="filmProgress" aria-hidden="true"><i></i></div>
+          <div class="filmControls">
+            <button id="pausePrologue" aria-keyshortcuts="Space">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" /></svg>
+              <span>Pause</span>
+            </button>
+            <button id="mutePrologue">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 9h4l5-4v14l-5-4H3Z" />
+                <path class="soundOn" d="M15.5 8q3.5 4 0 8 M18.5 5q6 7 0 14" />
+                <path class="soundOff" d="m16 9 6 6m0-6-6 6" />
+              </svg>
+            </button>
+            <button id="captionPrologue" aria-label="Captions" aria-pressed="true" aria-keyshortcuts="C" title="Captions (C)">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="2" y="5" width="20" height="14" rx="2"/>
+                <path d="M10.5 10.5a2.5 2.5 0 1 0 0 3M18 10.5a2.5 2.5 0 1 0 0 3"/>
+              </svg>
+            </button>
+            <button id="skipPrologue" aria-keyshortcuts="Escape">Skip
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 6 7 6-7 6m8-12 7 6-7 6" /></svg>
+            </button>
+          </div>
+        </footer>
+      </section>
+      <section id="shoreBrief" hidden>
+        <div class="shoreText">
+          <div class="shoreMark"><svg aria-hidden="true"><use href="#ward" /></svg><small>West Beach &nbsp;·&nbsp; Dawn</small></div>
+          <h2>The False Light</h2>
+          <p>Find the pilot’s letter beside the lantern on West Beach.</p>
+          <div class="shoreActions">
+            <button id="beginShore">Back to title</button>
+            <button id="replayPrologue">Replay</button>
+            <button id="readPrologue" aria-expanded="false" aria-controls="filmLetter">Transcript</button>
+          </div>
+          <div id="filmLetter" hidden></div>
+        </div>
+      </section>
+    </dialog>
+    <dialog class="folio" id="options" aria-labelledby="settingsTitle">
+      <section id="pauseMenu">
+        <p class="sectionMark" id="pauseLocation"></p>
+        <h2 id="pauseTitle">At rest</h2>
+        <nav class="actions" aria-label="Paused journey">
+          <button id="restResume">Resume</button>
+          <button id="restStory">Chronicle</button>
+          <button id="restBook">Fieldbook</button>
+          <button id="restBag">Inventory</button>
+          <button id="restMap">Island map</button>
+          <button id="restPhoto">Photo mode</button>
+          <button id="restSettings">Settings</button>
+          <button id="restHome">Save and return</button>
+        </nav>
+        <div class="pauseKeys">
+          <button id="restTutorial">Tutorial</button>
+          <button id="restShot"><kbd>G</kbd> Screenshot</button>
+        </div>
+      </section>
+      <header>
+        <h2 id="settingsTitle">
+          <svg aria-hidden="true"><use href="#wheel" /></svg><span>Settings</span>
+        </h2>
+        <button id="pausedShot" title="Save screenshot as PNG (G)" aria-keyshortcuts="G">
+          <svg><use href="#camera" /></svg><span aria-live="polite">Screenshot</span>
+        </button>
+        <button data-close aria-label="Close settings" autofocus>
+          <svg><use href="#exit" /></svg>
+        </button>
+      </header>
+      <nav id="settingsNav" aria-label="Settings sections">
+        <button aria-controls="displayOptions" aria-pressed="true">Display</button>
+        <button aria-controls="soundOptions">Sound</button>
+        <button aria-controls="readOptions">Access</button>
+        <button aria-controls="captureOptions">Camera</button>
+        <button aria-controls="controlsOptions">Controls</button>
+      </nav>
+      <div id="preferences">
+        <section id="displayOptions">
+          <h3>Display</h3>
+          <span id="qualityLabel">Graphics</span>
+          <div id="quality" role="group" aria-labelledby="qualityLabel">
+            <button data-q="0">Light</button><button data-q="1">Balanced</button
+            ><button data-q="2">High</button>
+          </div>
+          <span id="weatherLabel">Weather</span>
+          <div id="conditions" role="group" aria-labelledby="weatherLabel">
+            <button data-sky="auto">Auto</button><button data-sky="clear">Clear</button
+            ><button data-sky="mist">Mist</button><button data-sky="rain">Shower</button>
+          </div>
+          <label class="check"><input type="checkbox" id="travelCloak" checked />Traveller’s cloak</label>
+          <label class="check"><input type="checkbox" id="meter" />Performance meter</label>
+          <label class="slider"
+            >Brightness<input id="brightness" type="range" min="65" max="145" value="100" /><output
+              for="brightness"
+            ></output
+          ></label>
+          <label class="slider"
+            >Contrast<input id="contrast" type="range" min="75" max="130" value="100" /><output
+              for="contrast"
+            ></output
+          ></label>
+        </section>
+        <section id="soundOptions">
+          <h3>Sound</h3>
+          <label class="check"><input type="checkbox" id="ambient" checked />Game sound</label>
+          <label class="slider"
+            >Master volume<input id="volume" type="range" min="0" max="100" value="100" /><output
+              for="volume"
+            ></output
+          ></label>
+          <label class="slider"
+            >World &amp; effects<input id="worldSound" type="range" min="0" max="100" value="100" />
+            <output for="worldSound"></output>
+          </label>
+          <label class="slider"
+            >Music<input id="score" type="range" min="0" max="100" value="64" /><output
+              for="score"
+            ></output
+          ></label>
+        </section>
+        <section id="readOptions">
+          <h3>Accessibility</h3>
+          <label class="check"
+            ><input type="checkbox" id="largeWords" />Larger text</label
+          >
+          <label class="check"><input type="checkbox" id="strongContrast" />Darker backgrounds</label>
+          <label class="check"><input type="checkbox" id="quietMenus" />Reduce motion</label>
+          <label class="check"><input type="checkbox" id="steadyCam" />Steady camera</label>
+          <label class="check"><input type="checkbox" id="softImpacts" />Dim flashes</label>
+          <label class="check"><input type="checkbox" id="invertLook" />Invert vertical look</label>
+          <label class="slider"
+            >Look sensitivity<input id="lookSensitivity" type="range" min="25" max="200" value="100" step="5" />
+            <output for="lookSensitivity">100%</output>
+          </label>
+          <label class="check"
+            ><input type="checkbox" id="showTips" checked />Starting hints</label
+          >
+        </section>
+        <section id="captureOptions">
+          <h3>Camera</h3>
+          <button id="openDarkroom">Photo mode</button>
+          <div id="shotFolder" hidden>
+            <div>
+              Screenshot folder
+              <span id="shotDestination" role="status">Browser downloads</span>
+            </div>
+            <button
+              id="chooseFolder"
+              aria-label="Choose screenshot folder"
+              aria-describedby="shotDestination"
+            >
+              Choose folder
+            </button>
+            <button id="resetFolder" hidden aria-label="Use browser downloads for screenshots">Reset</button>
+          </div>
+        </section>
+        <section id="controlsOptions">
+          <h3>Controls</h3>
+          <div id="desktop-help">
+            <dl>
+              <dt>Walk</dt>
+              <dd>W A S D</dd>
+              <dt>Look</dt>
+              <dd>Mouse or drag</dd>
+              <dt>Run</dt>
+              <dd>Shift</dd>
+              <dt>Jump</dt>
+              <dd>Space</dd>
+              <dt>Interact</dt>
+              <dd>E</dd>
+              <dt>Inventory</dt>
+              <dd>I</dd>
+              <dt>Quick provision</dt>
+              <dd>B</dd>
+              <dt>Chronicle</dt>
+              <dd>L</dd>
+              <dt>Fieldbook</dt>
+              <dd>J</dd>
+              <dt>Photo mode</dt>
+              <dd>F</dd>
+              <dt>Dive or surface</dt>
+              <dd>C</dd>
+              <dt>Riposte</dt>
+              <dd>Strike after a perfect parry</dd>
+            </dl>
+            <dl>
+              <dt>Change view</dt>
+              <dd>V</dd>
+              <dt>Pass time</dt>
+              <dd>T</dd>
+              <dt>Map</dt>
+              <dd>M</dd>
+              <dt>Hide interface</dt>
+              <dd>H</dd>
+              <dt>Return to beach</dt>
+              <dd>R</dd>
+              <dt>Pause</dt>
+              <dd>Esc</dd>
+              <dt>Draw or sheathe</dt>
+              <dd>Q</dd>
+              <dt>Attack or cast</dt>
+              <dd>Left click</dd>
+              <dt>Guard or aim</dt>
+              <dd>Right click</dd>
+              <dt>Evade</dt>
+              <dd>Alt</dd>
+              <dt>Cycle spell or arrow</dt>
+              <dd>X</dd>
+              <dt>Lock target</dt>
+              <dd>Z or middle click</dd>
+              <dt>Screenshot</dt>
+              <dd>G</dd>
+            </dl>
+          </div>
+          <p id="armHelp">
+            Sword &nbsp; 1 &emsp; Axe &nbsp; 2 &emsp; Greatsword &nbsp; 3 &emsp; Bow &nbsp; 4 &emsp; Magic
+            &nbsp; 5 &emsp; Prayer &nbsp; 6
+          </p>
+          <p id="mobile-help">
+            Drag left to move, right to look. Push to the edge to run.<br />
+            Arms equips a weapon. Lock tracks a target.<br />
+            Hold Guard to block or aim. Parry, then Strike to riposte.
+          </p>
+        </section>
+      </div>
+      <footer><button id="home">Title screen</button><button id="dawn">Wait for dawn</button><button data-close id="resume">Done</button></footer>
+    </dialog>
+    <dialog id="crossing" aria-labelledby="crossingLabel">
+      <p id="crossingLabel">Preparing the road</p>
+      <progress aria-label="Preparing the road"></progress>
+      <button type="button">Cancel</button>
+    </dialog>
+    <dialog id="map" class="folio" aria-labelledby="mapTitle">
+      <header>
+        <h2 id="mapTitle">
+          <svg aria-hidden="true"><use href="#mapglyph" /></svg>Island map
+        </h2>
+        <button data-close aria-label="Close map">
+          <svg><use href="#exit" /></svg>
+        </button>
+      </header>
+      <div id="tabs" role="group" aria-label="Map sections">
+        <button id="travelTab" aria-pressed="true">Travel</button><button id="dangerTab">Dangers</button
+        ><button id="notesTab">Field notes</button><span id="tally"></span>
+      </div>
+      <div id="atlas">
+        <div id="chart">
+          <canvas width="1025" height="1025"></canvas>
+          <div id="markers"></div>
+          <div id="dangerPins"></div>
+          <div id="pins"></div>
+          <i id="you"></i
+          ><span class="north" aria-hidden="true"
+            >N
+            <svg viewBox="0 0 90 90">
+              <circle cx="45" cy="45" r="31" />
+              <circle cx="45" cy="45" r="26" stroke-dasharray="1 3" />
+              <path d="M45 2L52 38L88 45L52 52L45 88L38 52L2 45L38 38ZM45 2V88M2 45H88" />
+              <path
+                d="M45 2L52 38L45 45Z M45 45L38 52L45 88Z M2 45L45 45L38 38Z M45 45L88 45L52 52Z"
+                fill="currentColor"
+              />
+            </svg>
+          </span>
+        </div>
+        <div id="destinations"><label>Travel to</label></div>
+        <section id="perils" hidden>
+          <h3>Beyond the walls</h3>
+          <p>Travel to a lair or camp. Open the chest or defeat its keeper to claim the reward.</p>
+        </section>
+        <div id="notes" hidden></div>
+        <form id="pinEdit" hidden>
+          <label for="pinName">Name this pin</label>
+          <input
+            id="pinName"
+            type="text"
+            maxlength="32"
+            required
+            autocomplete="off"
+            placeholder="My lookout"
+          />
+          <button type="submit" class="primary">Save &amp; follow</button>
+          <button type="button" id="cancelPin">Cancel</button>
+        </form>
+      </div>
+      <div id="mapHelp">
+        <span>Select the map to drop a pin</span><button id="pinHere">Pin my location</button>
+      </div>
+      <small id="saveState" hidden>Storage unavailable. This walk will only last for this session.</small>
+    </dialog>
+    <div id="load">
+      <span id="message" role="status"
+        ><svg aria-hidden="true"><use href="#ward" /></svg> The False Light</span
+      >
+      <div class="arrivalNote">
+        <small class="sectionMark">Root Crypt</small>
+        <h2>The broken bell</h2>
+      </div>
+      <progress id="progress" aria-label="Starting The False Light" max="100" value="1"></progress>
+      <div class="launchStatus">
+        <span id="step" class="step">Opening The False Light…</span
+        ><output id="percent" aria-hidden="true">1%</output>
+      </div>
+      <div id="recovery">
+        <button id="safe" hidden>Start with lighter graphics</button>
+        <button id="retry" hidden>Try again</button>
+      </div>
+      <noscript>Enable JavaScript to play The False Light.</noscript>
+    </div>
+    <!-- Keep recovery independent of the engine, including in the portable file. -->
+    <script>
+      window.islandLaunch = (() => {
+        const el = (id) => document.getElementById(id)
+        const safe = el('safe'),
+          retry = el('retry'),
+          step = el('step'),
+          bar = el('progress')
+        const url = new URL(location.href)
+        const hosted = url.protocol !== 'file:'
+        const fallback = url.searchParams.has('gl') && url.searchParams.has('light')
+        if (fallback) el('message').textContent = 'The False Light · WebGL Light'
+        let active = true,
+          graphics = false,
+          idle = 0,
+          elapsed = 0,
+          last = performance.now()
+        let label = fallback ? 'Starting in compatibility mode…' : step.textContent
+        function tick() {
+          const now = performance.now()
+          if (!document.hidden) {
+            idle += now - last
+            elapsed += now - last
+          }
+          last = now
+        }
+        function status() {
+          step.textContent = label + (elapsed >= 2000 ? ' · ' + Math.floor(elapsed / 1000) + ' s' : '')
+        }
+        function update(text, value, gpu = false) {
+          if (!active) return
+          tick()
+          if (text !== label || value > bar.value) {
+            idle = 0
+          }
+          graphics = gpu
+          label = text
+          bar.value = value
+          el('percent').textContent = Math.round(bar.value) + '%'
+          status()
+        }
+        function stop() {
+          active = false
+          clearInterval(timer)
+          document.removeEventListener('visibilitychange', resetTime)
+          window.removeEventListener('error', moduleError, true)
+        }
+        function lighter() {
+          stop()
+          safe.hidden = true
+          retry.hidden = false
+          step.textContent = 'Opening in WebGL with Light quality…'
+          url.searchParams.set('gl', '1')
+          url.searchParams.set('light', '1')
+          location.replace(url.href)
+        }
+        function fail(error, gpu = graphics) {
+          if (!active) return
+          if (gpu && !fallback) return lighter()
+          stop()
+          el('message').textContent = 'The False Light couldn’t start'
+          bar.hidden = true
+          step.textContent =
+            error?.message?.slice(0, 160) ||
+            (hosted
+              ? 'Check your connection and try again in a browser with graphics acceleration enabled.'
+              : 'Open The False Light.html in a browser with graphics acceleration enabled.')
+          retry.hidden = false
+          safe.hidden = fallback
+        }
+        function resetTime() {
+          last = performance.now()
+        }
+        function moduleError(event) {
+          if (event.target?.tagName === 'SCRIPT' || (bar.value === 1 && event.error)) {
+            fail(
+              new Error(
+                hosted
+                  ? 'The game could not load. Check your connection, then try again.'
+                  : 'The game code could not load. Open the standalone The False Light.html file in Chrome.',
+              ),
+            )
+          }
+        }
+        safe.onclick = lighter
+        retry.onclick = () => location.reload()
+        document.addEventListener('visibilitychange', resetTime)
+        window.addEventListener('error', moduleError, true)
+        const timer = setInterval(() => {
+          tick()
+          if (document.hidden) return
+          status()
+          if (elapsed >= 3500 && !fallback) safe.hidden = false
+          if (graphics && !fallback && idle >= 9000) return lighter()
+          if (idle >= 12000) retry.hidden = false
+          // A cold web visit may be transferring large map and woodland
+          // files even after the last image loaded. Keep manual retry live.
+          if (idle >= (hosted && !graphics ? 120000 : 24000)) {
+            fail(
+              new Error(
+                hosted && !graphics
+                  ? 'Loading stopped during “' + label + '”. Check your connection and try again.'
+                  : 'No response during “' + label + '”. Try again in Chrome with graphics acceleration enabled.',
+              ),
+            )
+          }
+        }, 250)
+        status()
+        return {
+          update,
+          stop,
+          fail,
+          get active() {
+            return active
+          },
+        }
+      })()
+    </script>
+  </body>
+</html>

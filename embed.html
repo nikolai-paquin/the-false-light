@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#100e0d" />
+    <title>The False Light</title>
+    <meta
+      name="description"
+      content="Travel from the western shore to the lost throne of Highfell in a single-player island adventure."
+    />
+    <link rel="license" href="./LICENSES.txt" />
+    <link rel="icon" type="image/svg+xml" href="./assets/ward-4505dad4066c40c90376.svg" />
+    <link rel="preload" href="./assets/world/last-light/cover-6f5b2a5b3023e81b3b4f.jpg" as="image" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        min-height: 100vh;
+        min-height: 100dvh;
+        margin: 0;
+        color: #fff3dc;
+        background:
+          linear-gradient(100deg, #090807c9, transparent 62%),
+          linear-gradient(0deg, #0e0a08a6, transparent 26%),
+          url('./assets/world/last-light/cover-6f5b2a5b3023e81b3b4f.jpg') 54% center / cover #100e0d;
+        font:
+          400 clamp(20px, min(2.4vw, 4.2dvh), 49px)/1.1 Georgia,
+          'Times New Roman',
+          serif;
+        display: grid;
+        align-items: center;
+        text-shadow: 0 2px 8px #110c08b0;
+        padding: max(22px, 5dvh) max(6.8vw, 22px);
+      }
+      h1 {
+        font:
+          400 min(7.4vw, 13.5dvh)/1 Georgia,
+          'Times New Roman',
+          serif;
+        margin: 0 0 9dvh;
+        letter-spacing: -0.052em;
+        white-space: nowrap;
+      }
+      nav {
+        display: grid;
+        justify-items: start;
+      }
+      a {
+        color: #d7c7ae;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        min-height: clamp(44px, 6.7dvh, 84px);
+        gap: 0.65em;
+        padding: 0.18em 0.86em;
+        position: relative;
+        transform-origin: left center;
+      }
+      a svg {
+        width: 0.8em;
+        height: 0.8em;
+        stroke: currentColor;
+        stroke-width: 1.35;
+        fill: none;
+      }
+      nav:not(:has(a:is(:hover, :focus-visible))) a:first-child,
+      a:hover,
+      nav:not(:has(a:hover)) a:focus-visible {
+        color: #fff3dc;
+        transform: scale(1.17);
+        letter-spacing: -0.018em;
+      }
+      nav:not(:has(a:is(:hover, :focus-visible))) a:first-child::before,
+      a:hover::before,
+      nav:not(:has(a:hover)) a:focus-visible::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        height: 74%;
+        width: max(3px, 0.11em);
+        background: #a8412b;
+      }
+      a:focus-visible {
+        outline: 1px solid currentColor;
+        outline-offset: 3px;
+      }
+      @media (max-aspect-ratio: 1/1) {
+        body {
+          align-items: end;
+          padding-block: 14dvh;
+          background:
+            linear-gradient(#0a080800 9%, #100d0b9a 49%, #0a0808e8),
+            url('./assets/world/last-light/cover-6f5b2a5b3023e81b3b4f.jpg') 67% center / cover #100e0d;
+          font-size: clamp(18px, 4.5vw, 36px);
+        }
+        h1 {
+          font-size: 12.5vw;
+          margin-bottom: 6vh;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>The False Light</h1>
+      <nav aria-label="Launch The False Light">
+        <a href="./index.html" aria-label="Play The False Light">Play</a>
+        <a href="./index.html" target="_blank" rel="noopener">
+          Open in a new tab
+          <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M8 4H3v13h13v-5M10 3h7v7M17 3l-9 9" /></svg>
+        </a>
+      </nav>
+    </main>
+  </body>
+</html>
